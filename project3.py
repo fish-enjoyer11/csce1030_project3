@@ -44,7 +44,12 @@ class HonorsStudent(Student):
 
     def display_summary(self):
         print(f"{f'{self.student_id:04d}':<10}{self.name:<25}{self.calculate_gpa()[0]:<5}{self.calculate_gpa()[1]:<4}| {self.honors_program}")
-        
+
+def display_menu():
+    print("\nMENU:\n1. Add New Student Record\n2. Compute GPA Report\n3. Display Sorted Student Roster")
+    print("4. Search for Student Record\n5. Class Analytics\n6. Save Records\n7. Load Records\n0. Exit")
+
+
 GRADE_BOUNDARIES = tuple([90.0, 80.0, 70.0, 60.0]) #create tuple for grade boundaries, i hope i did this right
 WEIGHTED_GPAS = tuple([4.0, 3.0, 2.0, 1.0])        #tuple for gpas on a 4.0 scale
 GRADE_LETTERS = tuple(["A", "B", "C", "D"])        #tuple for letter grades
@@ -60,8 +65,7 @@ app_is_active = True
 
 
 while app_is_active:
-    print("\nMENU:\n1. Add New Student Record\n2. Compute GPA Report\n3. Display Sorted Student Roster")
-    print("4. Search for Student Record\n5. Class Analytics\n6. Save Records\n7. Load Records\n0. Exit")
+    display_menu()
     menu_choice = input()
 
     try:
