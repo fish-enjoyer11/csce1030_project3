@@ -42,7 +42,7 @@ class Student(): #by Matthew M.
         return qux
 
     def display_summary(self):
-        print(f"{f'{self.student_id:04d}':<6}{self.name:<25}{self.calculate_gpa()[0]:<5}{self.calculate_gpa()[1]:<4}")
+        print(f"{f'|{self.student_id:04d}':<6}|{self.name:<24}|{self.calculate_gpa()[0]:<6}|{self.calculate_gpa()[1]:<4}")
 
 class HonorsStudent(Student): #by Matthew M.
     def __init__(self, sid=0000, n="Default", c={"N/A"}, s=[100], h="IDK"):
@@ -50,12 +50,12 @@ class HonorsStudent(Student): #by Matthew M.
         self.honors_program = h
 
     def display_summary(self):
-        print(f"{f'{self.student_id:04d}':<6}{self.name:<25}{self.calculate_gpa()[0]:<5}{self.calculate_gpa()[1]:<4}| {self.honors_program}")
+        print(f"|{f'{self.student_id:04d}':<5}|{self.name:<24}|{self.calculate_gpa()[0]:<6}|{self.calculate_gpa()[1]:<3}|{self.honors_program}")
 
 def display_menu(): #by Matthew M.
-    print("\nMENU:\n1. Add New Student Record\n2. Compute GPA Report\n3. Display Sorted Student Roster")
-    print("4. Search for Student Record\n5. Class Analytics\n6. Save Records\n7. Load Records\n0. Exit")
-    return input("\nSelect menu option (0-7): ")
+    print("\nACADEMIC PERFORMANCE TRACKING SYSTEM\n"+ ("="*36) + "\n1. Add New Student Record\n2. Compute GPA Report\n3. Display Sorted Student Roster")
+    print("4. Search for Student Record\n5. Class Analytics\n6. Save Records\n7. Load Records\n0. Exit\n" + ("="*36))
+    return input("Select menu option (0-7): ")
 
 def validate_student_name(full_name): #by Matthew M.
     """Input: String containing full name
@@ -64,7 +64,7 @@ def validate_student_name(full_name): #by Matthew M.
     qux = [n.title() for n in full_name.strip().split()]
     fred = " ".join(qux)
     if len(qux) == 1:
-        raise ValueError(f"Cannot only have one name: \"{qux[0]}\".")
+        raise ValueError("Please enter both first and last name.")
     if len(fred) !=0:
         for char in fred:
             if not (char.isalpha() or char in ("-"," ")):
@@ -74,25 +74,29 @@ def validate_student_name(full_name): #by Matthew M.
     
     return fred
 
-def add_student_record(students=None): #by Matthew M. -P.S. I don't know why we need a students parameter for this function
+def add_student_record(students=ALL_STUDENTS): #by Matthew M. -P.S. I don't know why we need a students parameter for this function
     while True:
-        tsid = input("Input 4-digit student ID: ")
+        tsid = input("Input 4-digit student ID: ").strip()
         if not (tsid.isdigit() and len(tsid)==4): #Validation for correct ID format
             print(f"{tsid} is not a valid ID.")
         else:
             break
     
     tsid = int(tsid)
-    for student in ALL_STUDENTS: #Check for existing student with matching ID, raise error if present
+    for student in students: #Check for existing student with matching ID, raise error if present
         if tsid == student.student_id:
             raise ValueError(f"ID {tsid} already exists ({student.name}).")
 
     tname = validate_student_name(input("Student Name: "))
-    tcourses = set([c.upper() for c in input("Enter course names separates by commas: ").strip().replace(","," ").split()])
+    tcourses = set([c.upper() for c in input("Enter course names separates by spaces: ").strip().split()])
     tscores = []
-    for sc in input("Enter grades separated by commas: ").strip().replace(" ","").replace(","," ").split(): #Kind of convoluted but it makes sense I promise
-        if (sc.count('.') <=1 and sc.replace('.','').isdigit() and (0 <= float(sc) <= 100)): #Validate if each grade entered is numeric and contains one or fewer decimal points
-            tscores.append(float(sc))
+
+    g = input("Enter grades separated by commas: ").strip().replace(" ","").replace(","," ").split() #Kind of convoluted but it makes sense I promise
+    if g == []: #Validate if at least one grade exists 
+        raise ValueError("Must enter at least one grade.")
+    for sc in g: 
+        if (sc.count('.') <=1 and sc.replace('.','').isdigit() and (0 <= float(sc) <= 100) and (sc.strip() != "")): #Check that each grade entered is (A.)numeric and (B.)contains one or fewer decimal points
+            tscores.append(float(sc))                                                                         
         else:
             raise ValueError(f"{sc} not valid.")
 
@@ -110,15 +114,15 @@ def add_student_record(students=None): #by Matthew M. -P.S. I don't know why we 
                 qux.append(word.title())
         t_honsoc = " ".join(qux)
 
-        ALL_STUDENTS.append( HonorsStudent(tsid,tname,tcourses,tscores, t_honsoc) )
+        students.append( HonorsStudent(tsid,tname,tcourses,tscores,t_honsoc) )
         print(f"Successfully added student {tsid}: {tname}")
     else:
-        ALL_STUDENTS.append( Student(tsid,tname,tcourses,tscores) )
+        students.append( Student(tsid,tname,tcourses,tscores) )
         print(f"Successfully added student {tsid}: {tname}")
 
-def save_records_to_file(students=None,filename ="students.csv"): #by Matthew M. -P.S. Ditto previous P.S.
+def save_records_to_file(students=ALL_STUDENTS,filename ="students.csv"): #by Matthew M. -P.S. Ditto previous P.S.
     rows = []
-    for student in ALL_STUDENTS:
+    for student in students:
         if isinstance(student, HonorsStudent):
             rows.append((student.student_id, student.name, "|".join(student.courses), "|".join(str(sc) for sc in student.scores), student.honors_program))
         else:
@@ -154,6 +158,23 @@ def load_records_from_file(filename ="students.csv"): #by Matthew M.
     else:
         raise FileNotFoundError(f"{os.path.abspath(filename)} does not exist.")
 
+def generate_class_statistics(students=ALL_STUDENTS): #by Matthew M.
+    """Generates tuple containing data in the following order:
+    \n num of students|num of honors students|Highest score|Lowest score|Avg Score|Avg GPA|set of all unique course codes"""
+    honors_student_count = len([student for student in students if isinstance(student, HonorsStudent)])
+    student_count = len([student for student in students if isinstance(student, Student)])
+    allscores = [score for student in students for score in student.scores]
+    
+    highest_score = max(allscores)
+    lowest_score = min(allscores)
+    score_sum = sum(allscores)
+    num_scores = len(allscores)
+    overall_avg = score_sum/num_scores
+    courses = set([course for student in students for course in student.courses])
+
+    avg_gpa = sum(student.calculate_gpa()[1] for student in students) / len(students)
+    return(student_count,honors_student_count,highest_score,lowest_score,overall_avg,avg_gpa,courses)
+
 app_is_active = True
 default_students = ( #Populate ALL_STUDENTS with default info on startup
     Student(1000, "Average Joe", {"MATH201", "ENG101"}, [85.5, 80.3, 82.0, 79.7]),
@@ -174,16 +195,32 @@ while app_is_active:
     try:
         if int(menu_choice) in range(8):
             menu_choice = int(menu_choice)
+            
             if menu_choice==0:
                 app_is_active = False
                 continue
-            elif menu_choice==1:
+
+            elif menu_choice==1: #Option 1: Add New Student Record by Matthew M.
                 add_student_record()
-            elif menu_choice==2:
+
+            elif menu_choice==2: #Option 2: Compute GPA Report by Matthew M.
+                print(f"{'|ID':<6}{'|Name':<25}{'|Grade':<7}{'|GPA':<4}|Honors Program")
                 for s in ALL_STUDENTS:
                     s.display_summary()
+
             elif menu_choice==3:
                 pass
+            elif menu_choice==4:
+                pass
+            elif menu_choice==5: #Option 5: Class Analytics by Matthew M.
+                g = generate_class_statistics()
+                print(f"\n---CLASS ANALYTICS---\n\nTotal students: {g[0]}")
+                print(f"Honors students: {g[1]}\nHighest score: {g[2]:.2f}\nLowest score: {g[3]:.2f}\nOverall average: {g[4]:.1f}\nAverage GPA: {g[5]:.1f}\n")
+                print("Unique courses:")
+                for c in g[6]:
+                    print(c)
+                print("-"*21)
+
             elif menu_choice==6:
                 save_records_to_file()
             elif menu_choice==7:
