@@ -1,5 +1,6 @@
 import csv
 import os
+import traceback
 GRADE_BOUNDARIES = tuple([90.0, 80.0, 70.0, 60.0]) #create tuple for grade boundaries
 WEIGHTED_GPAS = tuple([4.0, 3.0, 2.0, 1.0])        #tuple for gpas on a 4.0 scale
 GRADE_LETTERS = tuple(["A", "B", "C", "D"])        #tuple for letter grades
@@ -33,16 +34,16 @@ class Student(): #by Matthew M.
         return tuple([returned_gpa_letter, returned_scaled_gpa])
 
     def get_standing(self, probation_cutoff=2.0, deans_cutoff=3.5):
-        avg = self.calculate_average()
+        gpa = self.calculate_gpa()[1]
         qux  = "Good Standing"
-        if avg < probation_cutoff:
+        if gpa < probation_cutoff:
             qux = "Probation Risk"
-        elif avg >= deans_cutoff:
+        elif gpa >= deans_cutoff:
             qux = "Dean's List"
         return qux
 
     def display_summary(self):
-        print(f"{f'|{self.student_id:04d}':<6}|{self.name:<24}|{self.calculate_gpa()[0]:<6}|{self.calculate_gpa()[1]:<4}")
+        print(f"{f'|{self.student_id:04d}':<6}|{self.name:<24}|{self.calculate_gpa()[0]:<6}|{self.calculate_gpa()[1]:<4}|{self.get_standing():<15}")
 
 class HonorsStudent(Student): #by Matthew M.
     def __init__(self, sid=0000, n="Default", c={"N/A"}, s=[100], h="IDK"):
@@ -50,7 +51,7 @@ class HonorsStudent(Student): #by Matthew M.
         self.honors_program = h
 
     def display_summary(self):
-        print(f"|{f'{self.student_id:04d}':<5}|{self.name:<24}|{self.calculate_gpa()[0]:<6}|{self.calculate_gpa()[1]:<3}|{self.honors_program}")
+        print(f"|{f'{self.student_id:04d}':<5}|{self.name:<24}|{self.calculate_gpa()[0]:<6}|{self.calculate_gpa()[1]:<4}|{self.get_standing():<18}|{self.honors_program}")
 
 def display_menu(): #by Matthew M.
     print("\nACADEMIC PERFORMANCE TRACKING SYSTEM\n"+ ("="*36) + "\n1. Add New Student Record\n2. Compute GPA Report\n3. Display Sorted Student Roster")
@@ -175,6 +176,23 @@ def generate_class_statistics(students=ALL_STUDENTS): #by Matthew M.
     avg_gpa = sum(student.calculate_gpa()[1] for student in students) / len(students)
     return(student_count,honors_student_count,highest_score,lowest_score,overall_avg,avg_gpa,courses)
 
+def filter_students(target_students):
+    filted_students = []
+    for student in ALL_STUDENTS:
+        if target_students == "1":
+            filted_students = ALL_STUDENTS
+        elif target_students == "2":
+            if student.get_standing() == "Dean's List":
+                filted_students.append(student)
+        elif target_students == "3":
+            if student.get_standing() == "Good Standing":
+                filted_students.append(student)
+        elif target_students == "4":
+            if student.get_standing() == "Probation Risk":
+                filted_students.append(student)
+    return filted_students
+
+
 app_is_active = True
 default_students = ( #Populate ALL_STUDENTS with default info on startup
     Student(1000, "Average Joe", {"MATH201", "ENG101"}, [85.5, 80.3, 82.0, 79.7]),
@@ -204,12 +222,29 @@ while app_is_active:
                 add_student_record()
 
             elif menu_choice==2: #Option 2: Compute GPA Report by Matthew M.
-                print(f"{'|ID':<6}{'|Name':<25}{'|Grade':<7}{'|GPA':<4}|Honors Program")
+                print(f"{'|ID':<6}{'|Name':<25}{'|Grade '}{'|GPA '}{'|Academic Standing '}|Honors Program")
                 for s in ALL_STUDENTS:
                     s.display_summary()
 
-            elif menu_choice==3:
-                pass
+            elif menu_choice==3: #Option 3: Display Sorted Student Roster by Macario Esparza
+                sub_menu_choice = input("Filter Option \n1. All Students \n2. Dean's List \n3. Good Standing \n4. Probation\n\nSelect Filter:").strip()
+                if sub_menu_choice not in ("1","2","3","4"):
+                    raise ValueError("Value not accepted")
+                reFilted_students = filter_students(sub_menu_choice)
+                sub_menu_choice = input("Sort Options\n1. Student ID\n2. Name\n3. Gpa\n4. Average Score\n\nSelect Sort Option:").strip()
+                if sub_menu_choice not in ("1","2","3","4"):
+                    raise ValueError("Value not accepted")
+                if sub_menu_choice == "1":
+                    reFilted_students = sorted(reFilted_students, key =lambda st: st.student_id)
+                elif sub_menu_choice == "2":
+                    reFilted_students = sorted(reFilted_students, key =lambda st: st.name)
+                elif sub_menu_choice == "3":
+                    reFilted_students = sorted(reFilted_students, key =lambda st: st.calculate_gpa()[1],reverse=True)
+                elif sub_menu_choice == "4":
+                    reFilted_students = sorted(reFilted_students, key =lambda st: st.calculate_average(),reverse=True)
+                for s in reFilted_students:
+                    s.display_summary()
+
             elif menu_choice==4:
                 pass
             elif menu_choice==5: #Option 5: Class Analytics by Matthew M.
@@ -231,5 +266,6 @@ while app_is_active:
             print("[ERROR] Choice is not valid.")
 
     except Exception as error:
+        traceback.print_exc()
         print("[ERROR]", error)
     input("Press Enter to continue")
