@@ -1,6 +1,6 @@
 import csv
 import os
-import traceback
+#import traceback
 GRADE_BOUNDARIES = tuple([90.0, 80.0, 70.0, 60.0]) #create tuple for grade boundaries
 WEIGHTED_GPAS = tuple([4.0, 3.0, 2.0, 1.0])        #tuple for gpas on a 4.0 scale
 GRADE_LETTERS = tuple(["A", "B", "C", "D"])        #tuple for letter grades
@@ -245,8 +245,39 @@ while app_is_active:
                 for s in reFilted_students:
                     s.display_summary()
 
-            elif menu_choice==4:
-                pass
+            elif menu_choice==4: #Option 4 by Uriel Meneses
+                student_lookup = input("\nEnter student ID or name substring to search for: ").strip()
+                search_mode = True
+                if student_lookup.isdigit() and len(student_lookup) == 4:
+                    search_mode = "id"
+                elif student_lookup.replace(" ","").isalpha():
+                    search_mode = "name"               
+                else:
+                    raise ValueError("Invalid input, please enter a student ID or name")
+                
+                
+                if search_mode == "id":
+                    student_lookup = int(student_lookup)
+                    found_match = False
+                    for student in ALL_STUDENTS:
+                        if student.student_id == student_lookup:
+                            student.display_summary()
+                            found_match = True
+                            break
+                    if not found_match:
+                        print("No match found.")
+
+                elif search_mode == "name":
+                    found_match = False
+                    for student in ALL_STUDENTS:
+                        if student_lookup.lower() in student.name.lower():
+                            student.display_summary()
+                            found_match = True
+                            break
+                    if not found_match:
+                        print("No match found.")
+
+
             elif menu_choice==5: #Option 5: Class Analytics by Matthew M.
                 g = generate_class_statistics()
                 print(f"\n---CLASS ANALYTICS---\n\nTotal students: {g[0]}")
@@ -266,6 +297,6 @@ while app_is_active:
             print("[ERROR] Choice is not valid.")
 
     except Exception as error:
-        traceback.print_exc()
+        #traceback.print_exc()
         print("[ERROR]", error)
     input("Press Enter to continue")
