@@ -43,7 +43,7 @@ class Student(): #by Matthew M.
         return qux
 
     def display_summary(self):
-        print(f"{f'|{self.student_id:04d}':<6}|{self.name:<24}|{self.calculate_gpa()[0]:<6}|{self.calculate_gpa()[1]:<4}")
+        print(f"{f'|{self.student_id:04d}':<6}|{self.name:<24}|{self.calculate_gpa()[0]:<6}|{self.calculate_gpa()[1]:<4}|{self.get_standing():<15}")
 
 class HonorsStudent(Student): #by Matthew M.
     def __init__(self, sid=0000, n="Default", c={"N/A"}, s=[100], h="IDK"):
@@ -51,7 +51,7 @@ class HonorsStudent(Student): #by Matthew M.
         self.honors_program = h
 
     def display_summary(self):
-        print(f"|{f'{self.student_id:04d}':<5}|{self.name:<24}|{self.calculate_gpa()[0]:<6}|{self.calculate_gpa()[1]:<3}|{self.honors_program}")
+        print(f"|{f'{self.student_id:04d}':<5}|{self.name:<24}|{self.calculate_gpa()[0]:<6}|{self.calculate_gpa()[1]:<4}|{self.get_standing():<18}|{self.honors_program}")
 
 def display_menu(): #by Matthew M.
     print("\nACADEMIC PERFORMANCE TRACKING SYSTEM\n"+ ("="*36) + "\n1. Add New Student Record\n2. Compute GPA Report\n3. Display Sorted Student Roster")
@@ -222,7 +222,7 @@ while app_is_active:
                 add_student_record()
 
             elif menu_choice==2: #Option 2: Compute GPA Report by Matthew M.
-                print(f"{'|ID':<6}{'|Name':<25}{'|Grade':<7}{'|GPA':<4}|Honors Program")
+                print(f"{'|ID':<6}{'|Name':<25}{'|Grade '}{'|GPA '}{'|Academic Standing '}|Honors Program")
                 for s in ALL_STUDENTS:
                     s.display_summary()
 
@@ -246,7 +246,36 @@ while app_is_active:
                     s.display_summary()
 
             elif menu_choice==4:
-                pass
+                student_lookup = input("\nEnter student ID or name substring to search for: ").strip()
+                search_mode = True
+                if student_lookup.isdigit() and len(student_lookup) == 4:
+                    search_mode = "id"
+                elif student_lookup.replace(" ","").isalpha():
+                    search_mode = "name"               
+                else:
+                    raise ValueError("invalid Input please enter a student id or name substring")
+                
+                
+                if search_mode == "id":
+                    student_lookup = int(student_lookup)
+                    for student in ALL_STUDENTS:
+                        if student.student_id == student_lookup:
+                            student.display_summary()
+                            break
+
+                elif search_mode == "name":
+                    for student in ALL_STUDENTS:
+                        if student_lookup.lower() in student.name.lower():
+                            student.display_summary()
+                            break
+                #raise ValueError("No match was found")
+
+                
+                
+
+    
+
+
             elif menu_choice==5: #Option 5: Class Analytics by Matthew M.
                 g = generate_class_statistics()
                 print(f"\n---CLASS ANALYTICS---\n\nTotal students: {g[0]}")
