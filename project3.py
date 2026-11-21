@@ -1,3 +1,19 @@
+"""
+================================================================
+Course: CSCE 1030
+Assignment: Project 3 - Student Grade Management System
+Lab Section: CSCE 1030.332
+Team Members:
+1. Matthew Meinhart - Submitter
+2. Macario Esparza 
+3. Uriel Meneses 
+Contribution Overview:
+- Matthew Meinhart: Designed data structure, main menu driver loop, def functions, Options 1, 2, 5, 6, 7
+- Macario Esparza: Implemented Option 3 to print sorted student rosters.
+- Uriel Meneses: Implemented student search feature with substring/ID matching (Option 4)
+================================================================
+"""
+
 import csv
 import os
 #import traceback
@@ -176,7 +192,7 @@ def generate_class_statistics(students=ALL_STUDENTS): #by Matthew M.
     avg_gpa = sum(student.calculate_gpa()[1] for student in students) / len(students)
     return(student_count,honors_student_count,highest_score,lowest_score,overall_avg,avg_gpa,courses)
 
-def filter_students(target_students):
+def filter_students(target_students): #by Uriel Meneses
     filted_students = []
     for student in ALL_STUDENTS:
         if target_students == "1":
@@ -192,6 +208,10 @@ def filter_students(target_students):
                 filted_students.append(student)
     return filted_students
 
+def _sort_internal_DB(): #by Matthew M.
+    global ALL_STUDENTS
+    ALL_STUDENTS.sort(key=lambda st: st.student_id)
+    
 
 app_is_active = True
 default_students = ( #Populate ALL_STUDENTS with default info on startup
@@ -220,11 +240,13 @@ while app_is_active:
 
             elif menu_choice==1: #Option 1: Add New Student Record by Matthew M.
                 add_student_record()
+                _sort_internal_DB()
 
             elif menu_choice==2: #Option 2: Compute GPA Report by Matthew M.
-                print(f"{'|ID':<6}{'|Name':<25}{'|Grade '}{'|GPA '}{'|Academic Standing '}|Honors Program")
+                _sort_internal_DB()
+                print(f"{'|ID':<6}{'|Name':<25}|Average {'|Grade '}{'|GPA '}{'|Academic Standing '}")
                 for s in ALL_STUDENTS:
-                    s.display_summary()
+                    print(f"|{s.student_id:04d} |{s.name:<24}|{s.calculate_average():.2f}   |{s.calculate_gpa()[0]:<6}|{s.calculate_gpa()[1]} |{s.get_standing()}")
 
             elif menu_choice==3: #Option 3: Display Sorted Student Roster by Macario Esparza
                 sub_menu_choice = input("Filter Option \n1. All Students \n2. Dean's List \n3. Good Standing \n4. Probation\n\nSelect Filter:").strip()
@@ -242,6 +264,8 @@ while app_is_active:
                     reFilted_students = sorted(reFilted_students, key =lambda st: st.calculate_gpa()[1],reverse=True)
                 elif sub_menu_choice == "4":
                     reFilted_students = sorted(reFilted_students, key =lambda st: st.calculate_average(),reverse=True)
+
+                print(f"{'|ID':<6}{'|Name':<25}{'|Grade '}{'|GPA '}{'|Academic Standing '}|Honors Program")
                 for s in reFilted_students:
                     s.display_summary()
 
