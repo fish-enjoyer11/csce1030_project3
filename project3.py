@@ -323,4 +323,6 @@ while app_is_active:
     except Exception as error:
         #traceback.print_exc()
         print("[ERROR]", error)
-    input("Press Enter to continue")
+    jj = input("Press Enter to continue")
+    if jj.lower() == "j":
+        print("This is the secret Jalen option")
